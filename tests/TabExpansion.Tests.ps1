@@ -1,8 +1,9 @@
 Describe "Vim TabExpansion Tests $($PSVersionTable.PSVersion) $($PSVersionTable.PSEdition)" {
+    BeforeAll {
+        . $PSScriptRoot/Shared.ps1
+    }
+
     Context "Vim OPTIONS TabExpansion Tests" {
-        BeforeAll {
-            . $PSScriptRoot\Shared.ps1
-        }
         It "Tab completes all long options" {
             $BeExactly = @(
                 '--',
@@ -105,7 +106,7 @@ Describe "Vim TabExpansion Tests $($PSVersionTable.PSVersion) $($PSVersionTable.
             )
             $result = & $module TabExpansion 'vim -' ' '
             $result.CompletionText |
-            Should -BeExactly $BeExactly
+            Should -BeExactly ($BeExactly | Sort-Object -Unique -CaseSensitive)
         }
     }
     Context "Vim --servername TabExpansion Tests" {
@@ -128,7 +129,7 @@ Describe "Vim TabExpansion Tests $($PSVersionTable.PSVersion) $($PSVersionTable.
         }
         It "Tab does not complete --servername" {
             $result = & $module TabExpansion 'vim --servername' ' '
-            $result.CompletionText |
+            $result |
             Should -BeNullOrEmpty
         }
 
@@ -174,7 +175,7 @@ Describe "Vim TabExpansion Tests $($PSVersionTable.PSVersion) $($PSVersionTable.
             }
         }
 
-        It "-r Tab completes $TestFile.swp" {
+        It "-r Tab completes the test file swap file" {
             $result = & $module TabExpansion 'vim -r ' ' ' |
             Select-Object -ExpandProperty CompletionText |
             ForEach-Object -Process {
@@ -183,7 +184,7 @@ Describe "Vim TabExpansion Tests $($PSVersionTable.PSVersion) $($PSVersionTable.
             $result -contains $true |
             Should -BeTrue
         }
-        It "-L Tab completes $TestFile.swp" {
+        It "-L Tab completes the test file swap file" {
             $result = & $module TabExpansion 'vim -L ' ' ' |
             Select-Object -ExpandProperty CompletionText |
             ForEach-Object -Process {

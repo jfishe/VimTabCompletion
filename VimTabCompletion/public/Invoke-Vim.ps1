@@ -17,7 +17,7 @@
     specified.
 .PARAMETER g
     Start gvim instead of vim.
-.PARAMETER NoWindow
+.PARAMETER CreateNoWindow
     Do not open a window. Similar to start hidden.
 .PARAMETER RedirectStandardError
     Capture stderr stream.
@@ -106,17 +106,20 @@ function Invoke-Vim {
         else {
             $NoFork = $false
         }
-    } else {
+    }
+    else {
         $VimExecutable = 'vim.exe'
         $NoFork = $true
     }
     if ( $VimCommand = Get-Command -CommandType Application -Name $VimPath `
             -ErrorAction Ignore
     ) {
+        # Several vim commands can be on PATH, e.g., Git for Windows ships one.
+        $VimCommand = $VimCommand | Select-Object -First 1
         if ($VimCommand.Extension -eq '.bat') {
             $Pattern = @( '^set VIM_EXE_DIR=', '^"%VIM_EXE_DIR%\\[a-zA-Z].*\.exe')
             $VimCommand = $VimCommand | Get-Content |
-            Select-String -Pattern $Pattern
+                Select-String -Pattern $Pattern
 
             $Env:VIM_EXE_DIR = ($VimCommand -split '=')[1]
 
@@ -126,9 +129,15 @@ function Invoke-Vim {
                 $Env:VIM_EXE_DIR = "$Env:VIM\$VimVersion"
             }
         }
-    } elseif ($Env:VIMRUNTIME -and (Test-Path "$Env:VIMRUNTIME\$VimExecutable")) {
+        else {
+            # vim.exe itself, e.g., installed without the .bat files.
+            $Env:VIM_EXE_DIR = Split-Path -Path $VimCommand.Source -Parent
+        }
+    }
+    elseif ($Env:VIMRUNTIME -and (Test-Path "$Env:VIMRUNTIME\$VimExecutable")) {
         Write-Warning "Could not find Vim at VimPath [$VimPath]"
-    } else {
+    }
+    else {
         $Exception = "Could not find Vim at VimPath [$VimPath] or "
         $Exception += 'in $Env:VIMRUNTIME.'
         throw "$Exception"
@@ -144,7 +153,7 @@ function Invoke-Vim {
     $pinfo = New-Object System.Diagnostics.ProcessStartInfo
     $pinfo.FileName = $VimCommand
     $Command = $VimCommand
-    $pinfo.CreateNoWindow = $NoWindow
+    $pinfo.CreateNoWindow = $CreateNoWindow
     $pinfo.RedirectStandardError = $RedirectStandardError
     $pinfo.RedirectStandardOutput = $RedirectStandardOutput
     $pinfo.UseShellExecute = $UseShellExecute
@@ -159,7 +168,8 @@ function Invoke-Vim {
     if ( $NoFork ) { $p.WaitForExit() }
     if ($Quiet) {
         return
-    } else {
+    }
+    else {
         #there was a newline in output...
         if ($null -ne $p.StandardOutput -and (
                 $stdout = $p.StandardOutput.ReadToEnd())
@@ -190,7 +200,8 @@ function Invoke-Vim {
                 Output  = $stdout
                 Error   = $stderr
             }
-        } else {
+        }
+        else {
             if ($stdout) {
                 $stdout
             }

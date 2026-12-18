@@ -1,5 +1,5 @@
-﻿Function Invoke-Git {
-<#
+Function Invoke-Git {
+    <#
     .SYNOPSIS
         Wrapper to invoke git and return streams
 
@@ -59,7 +59,7 @@
     [cmdletbinding()]
     param(
         [parameter(Position = 0,
-                   ValueFromRemainingArguments = $true)]
+            ValueFromRemainingArguments = $true)]
         $Arguments,
 
         $NoWindow = $true,
@@ -71,19 +71,18 @@
         $Split = "`n",
         $Raw,
         [validatescript({
-            if(-not (Get-Command $_ -ErrorAction SilentlyContinue))
-            {
-                throw "Could not find command at GitPath [$_]"
-            }
-            $true
-        })]
+                if (-not (Get-Command $_ -ErrorAction SilentlyContinue)) {
+                    throw "Could not find command at GitPath [$_]"
+                }
+                $true
+            })]
         [string]$GitPath = 'git'
     )
 
     $Path = (Resolve-Path $Path).Path
     # http://stackoverflow.com/questions/8761888/powershell-capturing-standard-out-and-error-with-start-process
     $pinfo = New-Object System.Diagnostics.ProcessStartInfo
-    if(!$PSBoundParameters.ContainsKey('GitPath')) {
+    if (!$PSBoundParameters.ContainsKey('GitPath')) {
         $GitPath = (Get-Command $GitPath -ErrorAction Stop)[0].Path
     }
     $pinfo.FileName = $GitPath
@@ -93,8 +92,7 @@
     $pinfo.RedirectStandardOutput = $RedirectStandardOutput
     $pinfo.UseShellExecute = $UseShellExecute
     $pinfo.WorkingDirectory = $Path
-    if($PSBoundParameters.ContainsKey('Arguments'))
-    {
+    if ($PSBoundParameters.ContainsKey('Arguments')) {
         $pinfo.Arguments = $Arguments
         $Command = "$Command $Arguments"
     }
@@ -102,52 +100,41 @@
     $p.StartInfo = $pinfo
     $null = $p.Start()
     $p.WaitForExit()
-    if($Quiet)
-    {
+    if ($Quiet) {
         return
     }
-    else
-    {
+    else {
         #there was a newline in output...
-        if($stdout = $p.StandardOutput.ReadToEnd())
-        {
-            if($split)
-            {
-                $stdout = $stdout -split "`n"  | Where-Object {$_}
+        if ($stdout = $p.StandardOutput.ReadToEnd()) {
+            if ($split) {
+                $stdout = $stdout -split "`n"  | Where-Object { $_ }
             }
-            $stdout = foreach($item in @($stdout)){
+            $stdout = foreach ($item in @($stdout)) {
                 $item.trim()
             }
         }
-        if($stderr = $p.StandardError.ReadToEnd())
-        {
-            if($split)
-            {
-                $stderr = $stderr -split "`n" | Where-Object {$_}
+        if ($stderr = $p.StandardError.ReadToEnd()) {
+            if ($split) {
+                $stderr = $stderr -split "`n" | Where-Object { $_ }
             }
-            $stderr = foreach($item in @($stderr)){
+            $stderr = foreach ($item in @($stderr)) {
                 $item.trim()
             }
         }
 
-        if($Raw)
-        {
+        if ($Raw) {
             [pscustomobject]@{
                 Command = $Command
                 Output = $stdout
                 Error = $stderr
             }
         }
-        else
-        {
-            if($stdout)
-            {
+        else {
+            if ($stdout) {
                 $stdout
             }
-            if($stderr)
-            {
-                foreach ($errLine in $stderr) 
-                {
+            if ($stderr) {
+                foreach ($errLine in $stderr) {
                     Write-Error $errLine.trim()
                 }
             }

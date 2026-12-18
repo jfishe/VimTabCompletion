@@ -153,29 +153,33 @@ function VimCompletion {
 
     if ( $LastBlock ) {
         $Words = [System.Management.Automation.PSParser]::Tokenize($LastBlock, [ref]$null) |
-        Select-Object -ExpandProperty Content
+            Select-Object -ExpandProperty Content
 
         if ( $Words[-1] -match '^[-\+]' ) {
             # Lastword starts with - or +
             if ($LastBlock[-1] -eq ' ') {
                 # LastBlock ends with space as in `--servernam `
                 $WordToComplete = ''
-            } else {
+            }
+            else {
                 # LastBlock ends without space as in `-V10`
                 $WordToComplete = $Words[-1]
             }
             $PreviousWord = $Words[-1]
-        } elseif ( $Words[-2] -match '^[-\+]' ) {
+        }
+        elseif ( $Words[-2] -match '^[-\+]' ) {
             # Penultimate word starts with - or +
             $PreviousWord = $Words[-2]
             $WordToComplete = $Words[-1]
-        } else {
+        }
+        else {
             $PreviousWord = ''
             $WordToComplete = $Words[-1]
         }
         # $PreviousWord = $PreviousWord -replace "'",""
         # $WordToComplete = $WordToComplete -replace "'",""
-    } else {
+    }
+    else {
         # mikebattista / PowerShell-WSL-Interop developed snippet to locate
         # PreviousWord based on CursorPosition.
         # https://github.com/mikebattista/PowerShell-WSL-Interop/blob/2dd31622200b12032febdff45fd9ef4bd69c15f9/WslInterop.psm1#L137
@@ -186,16 +190,19 @@ function VimCompletion {
                 # The cursor is in the middle of a word to complete.
                 $PreviousWord = $CommandAst.CommandElements[$i - 1].Extent.Text
                 break
-            } elseif ($CursorPosition -eq $Extent.EndColumnNumber) {
+            }
+            elseif ($CursorPosition -eq $Extent.EndColumnNumber) {
                 # The cursor is immediately after the current word.
                 $PreviousWord = $Extent.Text
                 break
-            } elseif ($CursorPosition -lt $Extent.StartColumnNumber) {
+            }
+            elseif ($CursorPosition -lt $Extent.StartColumnNumber) {
                 # The cursor is within whitespace between the previous and
                 # current words.
                 $PreviousWord = $CommandAst.CommandElements[$i - 1].Extent.Text
                 break
-            } elseif (
+            }
+            elseif (
                 $i -eq $CommandAst.CommandElements.Count - 1 -and `
                     $CursorPosition -gt $Extent.EndColumnNumber
             ) {
@@ -215,22 +222,22 @@ function VimCompletion {
     switch -Regex -CaseSensitive ($PreviousWord) {
         '--servername' {
             & vim --serverlist |
-            Where-Object { $_ -like "$WordToComplete*" } |
-            Sort-Object -Unique |
-            ForEach-Object {
-                $CompletionText = $_
-                $ListItemText = $_
+                Where-Object { $_ -like "$WordToComplete*" } |
+                Sort-Object -Unique |
+                ForEach-Object {
+                    $CompletionText = $_
+                    $ListItemText = $_
 
-                New-Object System.Management.Automation.CompletionResult `
-                    $CompletionText, $ListItemText, 'ParameterValue', `
-                    $ListItemText
-            }
+                    New-Object System.Management.Automation.CompletionResult `
+                        $CompletionText, $ListItemText, 'ParameterValue', `
+                        $ListItemText
+                }
             return
         }
         '^-[rL]$' {
             $result = Get-VimSwapFile |
-            Where-Object { $_.CompletionText -like "*$WordToComplete*" } |
-            New-TabItem -Line $LastBlock -ResultType 'ProviderItem' `
+                Where-Object { $_.CompletionText -like "*$WordToComplete*" } |
+                New-TabItem -Line $LastBlock -ResultType 'ProviderItem' `
 
             if ($result) {
                 return $result
@@ -253,29 +260,30 @@ function VimCompletion {
                     $TagFile = Get-ChildItem -Path "$TagFile" tags `
                         -ErrorAction Stop
                 }
-            } catch {
+            }
+            catch {
                 return $EmptyResult
             }
 
             $CompletionText = & $Command -t "$TagFile" -l |
-            ForEach-Object -Process {
-                ($_.Split())[0]
-            } |
-            Sort-Object -Unique -CaseSensitive |
-            ForEach-Object -Process {
-                [PSCustomObject]@{
-                    CompletionText = $_
+                ForEach-Object -Process {
+                    ($_.Split())[0]
+                } |
+                Sort-Object -Unique -CaseSensitive |
+                ForEach-Object -Process {
+                    [PSCustomObject]@{
+                        CompletionText = $_
+                    }
                 }
-            }
 
             $ToolTip = Get-VimOption |
-            Where-Object { $_.CompletionText -clike $Matches[0] }
+                Where-Object { $_.CompletionText -clike $Matches[0] }
             $ToolTip = $ToolTip.ToolTip
 
             $CompletionText |
-            Where-Object { $_.CompletionText -like "$WordToComplete*" } |
-            New-TabItem -Line $LastBlock `
-                -ResultType 'ParameterValue' -ToolTip $ToolTip
+                Where-Object { $_.CompletionText -like "$WordToComplete*" } |
+                New-TabItem -Line $LastBlock `
+                    -ResultType 'ParameterValue' -ToolTip $ToolTip
 
             return
         }
@@ -307,13 +315,13 @@ function VimCompletion {
             }
 
             $Argument |
-            Where-Object { $_.CompletionText -clike "$WordToComplete*" } |
-            Sort-Object -Property CompletionText -Unique -CaseSensitive |
-            New-TabItem -ResultType 'ParameterValue' -Line $LastBlock
+                Where-Object { $_.CompletionText -clike "$WordToComplete*" } |
+                Sort-Object -Property CompletionText -Unique -CaseSensitive |
+                New-TabItem -ResultType 'ParameterValue' -Line $LastBlock
 
             # Complete [g]vimrc files.
             $Argument = Get-VimOption |
-            Where-Object { $_.CompletionText -clike $Matches[0] }
+                Where-Object { $_.CompletionText -clike $Matches[0] }
             $ToolTip = $Argument.ToolTip
 
             Get-VimChildItem -Path "$WordToComplete*" -ToolTip $ToolTip
@@ -332,7 +340,7 @@ function VimCompletion {
             $ResultType = 'ParameterName'
 
             $Argument = Get-VimOption |
-            Where-Object { $_.CompletionText -clike $Matches[0] }
+                Where-Object { $_.CompletionText -clike $Matches[0] }
             $ToolTip = $Argument.ToolTip
 
             1..4 | ForEach-Object -Process {
@@ -350,16 +358,16 @@ function VimCompletion {
             $OptionToComplete = $WordToComplete.Substring($VimOption.Length)
 
             Get-VimVerbose |
-            Where-Object { $_.CompletionText -like "$OptionToComplete*" } |
-            Sort-Object -Property CompletionText -Unique |
-            New-TabItem -ResultType 'ParameterName' -Line $LastBlock `
-                -VimOption "${VimOption}"
+                Where-Object { $_.CompletionText -like "$OptionToComplete*" } |
+                Sort-Object -Property CompletionText -Unique |
+                New-TabItem -ResultType 'ParameterName' -Line $LastBlock `
+                    -VimOption "${VimOption}"
         }
         '^-V\d{1,2}' {
             # Expand fname in
             # -V[N][fname] Be verbose [level N]
             $Argument = Get-VimOption |
-            Where-Object { $_.CompletionText -clike '-V' }
+                Where-Object { $_.CompletionText -clike '-V' }
             $ToolTip = $Argument.ToolTip
             $ToolTip += "`n Always quote [fname]--e.g., 'C:\' or 'tst.log'"
 
@@ -373,19 +381,20 @@ function VimCompletion {
                 # Don't re-quote or prepend -V[N] if a quote is already
                 # present.
                 Get-VimChildItem -Path "$FileToComplete*" ` -ToolTip $ToolTip |
-                New-TabItem -Line $LastBlock
-            } else {
+                    New-TabItem -Line $LastBlock
+            }
+            else {
                 Get-VimChildItem -Path "$FileToComplete*" -Quote `
                     -ToolTip $ToolTip |
-                New-TabItem -Line $LastBlock -VimOption "${VimOption}"
+                    New-TabItem -Line $LastBlock -VimOption "${VimOption}"
             }
         }
         '^[-+]' {
             # Expand -, -- and + OPTIONS
             Get-VimOption |
-            Where-Object { $_.CompletionText -clike "$WordToComplete*" } |
-            Sort-Object -Property CompletionText -Unique -CaseSensitive |
-            New-TabItem -ResultType 'ParameterName' -Line $LastBlock
+                Where-Object { $_.CompletionText -clike "$WordToComplete*" } |
+                Sort-Object -Property CompletionText -Unique -CaseSensitive |
+                New-TabItem -ResultType 'ParameterName' -Line $LastBlock
         }
         Default { return }
     }

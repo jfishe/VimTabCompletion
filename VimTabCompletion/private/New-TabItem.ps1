@@ -27,6 +27,9 @@
 #>
 
 Function New-TabItem {
+    [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute(
+        'PSUseShouldProcessForStateChangingFunctions', '',
+        Justification = 'Only creates CompletionResult objects; changes no state.')]
     [CmdletBinding()]
     [OutputType([System.Management.Automation.CompletionResult])]
     param(
@@ -80,13 +83,15 @@ Function New-TabItem {
 
         if ($null -ne $ListItemText) {
             $Argument.ListItemText = $ListItemText
-        } else {
+        }
+        else {
             $Argument.ListItemText = $Argument.CompletionText
         }
 
         if ($null -ne $ToolTip) {
             $Argument.ToolTip = $ToolTip
-        } else {
+        }
+        else {
             $Argument.ToolTip = $Argument.CompletionText
         }
 

@@ -1,14 +1,15 @@
+# Build output
+output/
+
+# Editor and OS files
+*.swp
+.DS_Store
+Thumbs.db
+
 ### Vim ###
 # Coc.nvim
 .vim/
 tags*
-
-### PowerShell ###
-output/
-_build_dependencies_/
-
-# Created by https://www.toptal.com/developers/gitignore/api/powershell
-# Edit at https://www.toptal.com/developers/gitignore?templates=powershell
 
 ### PowerShell ###
 # Exclude packaged modules
@@ -16,5 +17,3 @@ _build_dependencies_/
 
 # Exclude .NET assemblies from source
 *.dll
-
-# End of https://www.toptal.com/developers/gitignore/api/powershell

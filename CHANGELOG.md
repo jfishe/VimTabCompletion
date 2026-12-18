@@ -1,237 +1,166 @@
-# Change Log
+---
+reference-links: true
+---
 
-## [1.3.1](https://github.com/jfishe/VimTabCompletion/compare/1.3.0...1.3.1)
-<a name="1.3.1"></a>
+# Changelog
 
-> 2020-09-22
+<!-- markdownlint-disable MD024 -->
 
-### Build
+All notable changes to this project will be documented in this file.
 
-* **appveyor:** add console
-* **appveyor:** fix cache Chocolatey
-* **appveyor:** reorder test_script
-* **appveyor:** dot source build
-* **appveyor:** remove cache
-* **appveyor:** dot source build.ps1
-* **psd1:** !deploy 1.3.1
+The format is based on [Keep a Changelog], and this project adheres to
+[Semantic Versioning].
 
-### Docs
+## [Unreleased]
 
-* troubleshoot lazy loading completions
-* **README:** add Git and CHANGELOG
-* **about_VimTabCompletion:** add -V10C:\
+<!-- ### Added -->
 
-### Fix
+### Changed
 
-* **Get-VimChildItem:** add PS 5 CompletionResult
-* **Get-VimChildItem:** remove using namespace
-* **VimCompletion:** -V[N]'C:\ completion
+- Build, test and publish per [PlasterModuleTemplate] 0.2.0:
+  - GitHub Actions replaces AppVeyor. CI builds once with PowerShell 7, then
+    tests that build on Windows PowerShell 5.1 and PowerShell 7 on Windows.
+  - A GitHub release publishes the tested build to PowerShell Gallery with
+    `Publish-PSResource`, instead of a `!deploy` commit message.
+  - `./build.ps1 -Bootstrap` installs the build dependencies in
+    `requirements.psd1` with PSResourceGet.
+  - Tests use Pester 5 syntax and run on Pester 5 and 6.
+  - New `Analyze` task runs PSScriptAnalyzer with
+    `PSScriptAnalyzerSettings.psd1`.
+  - The build compiles one `.psm1`.
+- The manifest lists exported functions instead of `*`, and sets
+  `CompatiblePSEditions` and `PowerShellVersion = '5.1'`.
+- README installs Vim, Universal Ctags and Git with winget.
+- CHANGELOG follows [Keep a Changelog], written by hand.
+- Default branch is `main`.
 
-### Refactor
+<!-- ### Deprecated -->
 
-* **Get-VimChildItem:** use CompletionCompleters
+### Removed
 
-### Test
+- Remove AppVeyor, PSDepend, BuildHelpers, PSDeploy and git-chglog.
+- Remove the unused `sthArgumentCompleter` build dependency.
 
-* add PS version details to Describe
-* **TabExpansion2:** add -V10'C:\' test
+### Fixed
 
-### Tests
+- `Get-Help Invoke-Vim` shows the comment-based help: `.PARAMETER NoWindow`
+  did not match `-CreateNoWindow`, which hid the help.
+- `Invoke-Vim -CreateNoWindow` sets `ProcessStartInfo.CreateNoWindow`.
+- `Invoke-Vim` finds `vim.exe` on `$Env:PATH` without `vim.bat`, and uses the
+  first `vim` when several are on `$Env:PATH`, e.g., Git for Windows.
+- `vim -r` and `vim -L` completion no longer hangs when a plugin, e.g.,
+  coc.nvim, starts a process that keeps Vim's output open: `Get-VimSwapFile`
+  runs `vim --noplugin -L`.
 
-* **TabExpansion2:** fix -V0
+<!-- ### Security -->
 
+## [1.3.2] - 2020-09-22
 
-## [1.3.0](https://github.com/jfishe/VimTabCompletion/compare/1.2.1...1.3.0)
-<a name="1.3.0"></a>
+### Changed
 
-> 2020-09-20
+- CI published the 1.3.1 source to PowerShell Gallery again as 1.3.2. There is
+  no 1.3.2 tag.
 
-### Build
+## [1.3.1] - 2020-09-22
 
-* !deploy 1.3.0
-* **appveyor:** enable interactive console
+### Changed
 
-### Fix
+- `about_VimTabCompletion`: troubleshoot lazy loading of completions and
+  `vim -V10C:\`.
+- README: add Git requirement and CHANGELOG.
+- `Get-VimChildItem` uses `CompletionCompleters`.
 
-* **VimCompletion:** do not complete files for -rLt
+### Fixed
 
-### Test
+- `vim -V[N]'C:\` completes paths.
+- `Get-VimChildItem` works on Windows PowerShell 5 `CompletionResult`.
+- `Get-VimChildItem` no longer needs `using namespace`.
 
-* fix --servername results
-* **TabExpansion:** wait vim server start
-* **appveyor:** add start Responding & HasExited
+## [1.3.0] - 2020-09-20
 
+### Fixed
 
-## [1.2.1](https://github.com/jfishe/VimTabCompletion/compare/1.2.0...1.2.1)
-<a name="1.2.1"></a>
+- `vim -r`, `-L` and `-t` no longer complete file names.
 
-> 2020-09-19
+## [1.2.1] - 2020-09-19
 
-### Build
+### Changed
 
-* **appveyor:** add PS 5 test skip docs|chore
+- README: add the ctags dependency and fix the ctags warning.
 
-### Docs
+## [1.2.0] - 2020-09-19
 
-* **README:** fix ctags warning
-* **README:** !deploy 1.2.1 add ctags dependency
+### Added
 
+- `vim -r` completes swap files on Windows PowerShell 5 and later.
+- `Invoke-Vim` starts Vim with `System.Diagnostics.Process`.
+- `about_VimTabCompletion` documents `Invoke-Vim`.
 
-## [1.2.0](https://github.com/jfishe/VimTabCompletion/compare/1.1.0...1.2.0)
-<a name="1.2.0"></a>
+### Changed
 
-> 2020-09-19
+- `Invoke-Vim` orders parameters by parameter set.
 
-### Build
+### Fixed
 
-* **appveyor:** !deploy 1.2.0
-* **appveyor:** start separate pwsh
-* **appveyor:** output $Error
-* **appveyor:** !deploy 1.2.0 refreshenv
-* **appveyor:** add NugetApiKey
-* **psd1:** !deploy 1.2.0
+- `TabExpansion` no longer calls `Invoke-Vim`.
 
-### Chore
+## [1.1.0] - 2020-09-05
 
-* **appveyor:** cinst ctags
-* **appveyor:** enable rdp
-* **gitignore:** add tags*
+### Added
 
-### Docs
+- `TabExpansion` completes Vim on Windows PowerShell.
 
-* **Invoke-Vim:** reorder parameters
-* **about:** add Invoke-Vim
+### Changed
 
-### Feat
+- `about_VimTabCompletion`: list features not implemented on PowerShell 5 and
+  remove `$PSVersionTable.Platform`.
 
-* enable -r on PS5 and higher
-* **Invoke-Vim:** use System.Diagnostics.Process
+### Fixed
 
-### Fix
+- `Get-VimOption` and the tests define `$IsWindows`, `$IsLinux` and `$IsMacOS`
+  on Windows PowerShell 5.
+- `Get-VimSwapFile` adds the missing path separator.
+- `TabExpansion2` loads the module files in order.
 
-* **TabExpansion:** remove Invoke-Vim
+## [1.0.0] - 2020-08-08
 
-### Refactor
+### Added
 
-* **Invoke-Vim:** reorder Parameters so ParameterSetNames are close together.
+- `--servername` completes servers from `vim --serverlist`.
+- `-r` and `-L` complete swap files, with swap file details in the ToolTip.
+- `-t` completes tags with `readtags`.
+- `-V[N][fname]`, `-u`, `-U`, `-T` and `-[oOp][N]` complete their arguments.
+- `--remote` completes files, as do the arguments that take a file.
+- GUI options, and `evim` as a command.
 
-### Test
+### Changed
 
-* **Invoke-Vim:** ignore remove environment var
-* **appveyor:** fix quotes & Start race
+- ToolTips come from `Get-VimOption`.
+- Comment-based help for each function.
+- `Invoke-Git` license in [ThirdPartyNotice](ThirdPartyNotice.md).
 
+### Fixed
 
-## [1.1.0](https://github.com/jfishe/VimTabCompletion/compare/1.0.0...1.1.0)
-<a name="1.1.0"></a>
+- Add the missing `--` and `+` options, and remove trailing spaces from
+  options.
+- Split the AST extent for `-r` and `-L`, and find the previous word for
+  parameter values.
 
-> 2020-09-05
+## [0.0.1] - 2020-06-28
 
-### Docs
+### Added
 
-* **about:** update PS 5 not implemented !deploy
-* **about:** remove $PSVersionTable.Platform
+- Argument completer for Vim.
 
-### Feat
-
-* add TabExpansion Windows PowerShell
-
-### Fix
-
-* **Get-VimOption:** add IsWindows
-* **Get-VimSwapFile:** add missing path separator
-* **IsWindows:** add missing IsOS variables PS 5.x
-* **TabExpansion2:** re-order ps1 loading
-
-### Test
-
-* PS 5 corrupts here-string tags
-* convert TabExpansion tests to TabExpansion2
-* **Shared:** fix moduleManifestPath resolution
-* **TabExpansion:** add -rLVuUtoOpT
-* **TabExpansion:** add --servername
-* **TabExpansion:** add all long and short options
-
-
-## [1.0.0](https://github.com/jfishe/VimTabCompletion/compare/0.0.1...1.0.0)
-<a name="1.0.0"></a>
-
-> 2020-08-08
-
-### Build
-
-* add TabExpansionPlusPlus
-* **PSDepend:** update PSDependVersion
-* **PSDepend:** update versions
-* **gutctags:** exclude output/
-* **tests:** set Pester Path
-
-### Chore
-
-* gitignore _build_dependicies_
-* **ctags:** add gutctags
-
-### Docs
-
-* update help for each function !deploy
-* add Invoke-Git License
-* **Get-VimArguments:** update help
-* **README:** update local deploy
-
-### Feat
-
-* add servername completion with serverlist
-* cleanup Get-VimOption ToolTips
-* **Get-VimOption:** add gui options
-* **Get-VimSwapFile:** add completer for swapfile
-* **VimCompletion:** add -t tag completion
-* **VimCompletion:** complete -V[N][fname]
-* **VimCompletion:** complete files after Param
-* **VimCompletion:** add -u & -U completion
-* **VimCompletion:** add --remote <files>
-* **VimCompletion:** add -[oOp][N]
-* **VimCompletion:** list swap for -r|-L
-* **VimCompletion:** add -T
-* **VimCompletion:** define evim Command
-* **VimTabCompletion:** complete -r|-L swapfiles
-
-### Fix
-
-* split AST Extent for -r|-L
-* **Get-VimArguments:** copy zsh arguments
-* **Get-VimArguments:** ForEach-Object return
-* **Get-VimArguments:** add missing options --, +
-* **Get-VimOption:** remove trailing spaces
-* **Get-VimSwapFile:** split line capture [-1]
-* **ParameterValue:** determine previousWord
-
-### Refactor
-
-* use New-TabItem for -r and -L
-* move CompletionResult to New-TabItem
-* use Get-VimOption build ToolTip
-* rename Get-VimArguments
-* rename Get-VimArguments
-* replace Argument with CompletionText
-* remove Get-VimChildItem
-* move Get-VimArguments to private
-* **VimCompletion:** add Get-VimChildItem
-
-
-## 0.0.1
-<a name="0.0.1"></a>
-
-> 2020-06-28
-
-### Build
-
-* add tabexpansionplusplus dependency !deploy
-* **git:** ignore output
-
-### Chore
-
-* remove templates
-
-### Feat
-
-* add argumentcompleter for vim
-
+[0.0.1]: https://github.com/jfishe/VimTabCompletion/releases/tag/0.0.1
+[1.0.0]: https://github.com/jfishe/VimTabCompletion/compare/0.0.1...1.0.0
+[1.1.0]: https://github.com/jfishe/VimTabCompletion/compare/1.0.0...1.1.0
+[1.2.0]: https://github.com/jfishe/VimTabCompletion/compare/1.1.0...1.2.0
+[1.2.1]: https://github.com/jfishe/VimTabCompletion/compare/1.2.0...1.2.1
+[1.3.0]: https://github.com/jfishe/VimTabCompletion/compare/1.2.1...1.3.0
+[1.3.1]: https://github.com/jfishe/VimTabCompletion/compare/1.3.0...1.3.1
+[1.3.2]: https://www.powershellgallery.com/packages/VimTabCompletion/1.3.2
+[keep a changelog]: https://keepachangelog.com/en/1.1.0/
+[plastermoduletemplate]: https://github.com/jfishe/PlasterModuleTemplate
+[semantic versioning]: https://semver.org/spec/v2.0.0.html
+[unreleased]: https://github.com/jfishe/VimTabCompletion/compare/1.3.1...HEAD

@@ -1,16 +1,20 @@
-# Temporary - is replaced by BuildPSM1 Task
+# Development-time loader. The build replaces this file with a single compiled .psm1.
+# Exports are controlled by FunctionsToExport in the module manifest.
 
-$functionFolders = @('public', 'private')
-ForEach ($folder in $functionFolders) {
-    $folderPath = Join-Path -Path "$PSScriptRoot" -ChildPath $folder
-    If (Test-Path -Path $folderPath) {
-        Write-Verbose -Message "Importing from $folder"
-        $functions = Get-ChildItem -Path $folderPath -Filter '*.ps1' 
-        ForEach ($function in $functions) {
-            Write-Verbose -Message "  Importing $($function.BaseName)"
-            . $($function.FullName)
+foreach ($folder in @('private', 'public')) {
+    $folderPath = Join-Path -Path $PSScriptRoot -ChildPath $folder
+    if (-not (Test-Path -Path $folderPath)) {
+        continue
+    }
+
+    Write-Verbose -Message "Importing from [$folderPath]"
+    foreach ($file in Get-ChildItem -Path $folderPath -Filter '*.ps1' -File -Recurse) {
+        try {
+            Write-Verbose -Message "  Importing [$($file.Name)]"
+            . $file.FullName
         }
-    }    
+        catch {
+            Write-Error -Message "Failed to import [$($file.FullName)]: $_"
+        }
+    }
 }
-$publicFunctions = (Get-ChildItem -Path "$PSScriptRoot\public" -Filter '*.ps1').BaseName
-Export-ModuleMember -Function $publicFunctions

@@ -42,28 +42,28 @@ function Get-VimChildItem {
     )
 
     [CompletionCompleters]::CompleteFilename("$Path") |
-    ForEach-Object -Process {
-        # [CompletionCompleters] have ReadOnly properties. To use the
-        # nonpublic SetValue and avoid InvalidOperation: 'CompletionText'
-        # is a ReadOnly property. Follow the instructions at
-        # https://learn-powershell.net/2016/06/27/quick-hits-writing-to-a-read-only-property/
-        if ($Quote -and ($_.CompletionText -notmatch "'")) {
-            # Quote 'file path' to prevent PowerShell string and property
-            # expansion.  Otherwise file.log will pass to vim as
-            # `vim -V10file .log`
-            $Field = $_.GetType().GetField('_completionText', 'static,nonpublic,instance')
-            if ( $null -eq $Field ) {
-                $Field = $_.GetType().GetField('completionText', 'static,nonpublic,instance')
+        ForEach-Object -Process {
+            # [CompletionCompleters] have ReadOnly properties. To use the
+            # nonpublic SetValue and avoid InvalidOperation: 'CompletionText'
+            # is a ReadOnly property. Follow the instructions at
+            # https://learn-powershell.net/2016/06/27/quick-hits-writing-to-a-read-only-property/
+            if ($Quote -and ($_.CompletionText -notmatch "'")) {
+                # Quote 'file path' to prevent PowerShell string and property
+                # expansion.  Otherwise file.log will pass to vim as
+                # `vim -V10file .log`
+                $Field = $_.GetType().GetField('_completionText', 'static,nonpublic,instance')
+                if ( $null -eq $Field ) {
+                    $Field = $_.GetType().GetField('completionText', 'static,nonpublic,instance')
+                }
+                $Field.SetValue($_, "'$($_.CompletionText)'")
             }
-            $Field.SetValue($_, "'$($_.CompletionText)'")
-        }
-        if ( $null -ne $ToolTip ) {
-            $Field = $_.GetType().GetField('_toolTip', 'static,nonpublic,instance')
-            if ( $null -eq $Field ) {
-                $Field = $_.GetType().GetField('toolTip', 'static,nonpublic,instance')
+            if ( $null -ne $ToolTip ) {
+                $Field = $_.GetType().GetField('_toolTip', 'static,nonpublic,instance')
+                if ( $null -eq $Field ) {
+                    $Field = $_.GetType().GetField('toolTip', 'static,nonpublic,instance')
+                }
+                $Field.SetValue($_, "$ToolTip")
             }
-            $Field.SetValue($_, "$ToolTip")
+            $_
         }
-        $_
-    }
 }

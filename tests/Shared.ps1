@@ -1,11 +1,11 @@
-$Script:ModuleRoot = Resolve-Path "$PSScriptRoot\..\output\$Env:BHProjectName"
-$Script:ModuleName = Split-Path $Script:ModuleRoot -Leaf
-# $scripts = Get-ChildItem $Script:ModuleRoot -Include *.ps1, *.psm1, *.psd1 -Recurse
-
-# $modulePath = Convert-Path $PSScriptRoot\..\src
-[System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseDeclaredVarsMoreThanAssigments', '')]
-$Script:moduleManifestPath = Join-Path $Script:ModuleRoot "$Script:ModuleName.psd1"
-
+# Dot-sourced in BeforeAll by the test files.
+# The build sets MODULE_MANIFEST_PATH; fall back to ./output for direct Invoke-Pester runs.
+$Script:moduleManifestPath = $env:MODULE_MANIFEST_PATH
+if (-not $Script:moduleManifestPath) {
+    $Script:moduleManifestPath = (Get-ChildItem -Path "$PSScriptRoot/../output/*/*.psd1" | Select-Object -First 1).FullName
+}
+$Script:ModuleRoot = Split-Path -Path $Script:moduleManifestPath -Parent
+$Script:ModuleName = Split-Path -Path $Script:ModuleRoot -Leaf
 Remove-Module $Script:ModuleName -Force *>$null
 
 [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseDeclaredVarsMoreThanAssigments', '')]
@@ -35,7 +35,7 @@ if ($PSVersionTable.PSVersion.Major -lt 6) {
 Remove-Item Alias:\Vim -Force -ErrorAction Ignore
 
 # Locate the Vim executable for Start-Process.
-$StartVim = Get-Command -CommandType Application -Name vim
+$StartVim = Get-Command -CommandType Application -Name vim | Select-Object -First 1
 if ($StartVim.Extension -eq '.bat') {
     $StartVim = $StartVim | Get-Content |
     Select-String -Pattern '^set VIM_EXE_DIR='

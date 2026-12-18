@@ -22,7 +22,9 @@
 function Get-VimSwapFile {
     param()
 
-    $SwapFile = Invoke-Vim -Raw -RedirectStandardError -RedirectStandardOutput -L
+    # --noplugin: plugins such as coc.nvim start child processes that inherit the
+    # redirected streams and keep them open after Vim exits, so reading them hangs.
+    $SwapFile = Invoke-Vim -Raw -RedirectStandardError -RedirectStandardOutput --noplugin -L
 
     $Search = 'In directory', 'In current directory'
 
@@ -34,10 +36,11 @@ function Get-VimSwapFile {
     # PS 5 does not implement -NoEmphasis.
     if ( $PSVersionTable.PSVersion.Major -lt 6 ) {
         $SwapFile = $SwapFile.Error |
-        Select-String -Context 0, 5 -Pattern $Pattern
-    } else {
+            Select-String -Context 0, 5 -Pattern $Pattern
+    }
+    else {
         $SwapFile = $SwapFile.Error |
-        Select-String -NoEmphasis -Context 0, 5 -Pattern $Pattern
+            Select-String -NoEmphasis -Context 0, 5 -Pattern $Pattern
     }
 
     $VimSwapFile = @()
@@ -47,10 +50,12 @@ function Get-VimSwapFile {
                 $InDirectory = $_.Line.TrimEnd().Split()
                 $InDirectory = $InDirectory[-1]
                 $InDirectory = $InDirectory.Substring(0, $InDirectory.Length - 1)
-            } else {
+            }
+            else {
                 $InDirectory = $null
             }
-        } elseif ($_.Matches.Groups[2].Success) {
+        }
+        elseif ($_.Matches.Groups[2].Success) {
             $CompletionText = $_.Line.TrimEnd().Split()
 
             # PowerShell strips whitespace from first line in ToolTip, which

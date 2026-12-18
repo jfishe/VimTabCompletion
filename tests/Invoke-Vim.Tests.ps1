@@ -1,6 +1,11 @@
-Describe "Invoke-Vim Tests" {
+BeforeDiscovery {
+    # These tests read vim.bat, which vim-win32-installer (and Chocolatey) can create.
+    $NoVimBat = -not (Get-Command -CommandType Application -Name vim.bat -ErrorAction Ignore)
+}
+
+Describe "Invoke-Vim Tests" -Skip:$NoVimBat {
     BeforeAll {
-        . $PSScriptRoot\Shared.ps1
+        . $PSScriptRoot/Shared.ps1
 
         # Get a value for $Env:VIMRUNTIME
         $VimRunTime = Get-Command -CommandType Application -Name 'vim.bat'

@@ -1,8 +1,9 @@
 Describe "Vim TabExpansion2 Tests $($PSVersionTable.PSVersion) $($PSVersionTable.PSEdition)" {
+    BeforeAll {
+        . $PSScriptRoot/Shared.ps1
+    }
+
     Context "Vim OPTIONS TabExpansion2 Tests" {
-        BeforeAll {
-            . $PSScriptRoot\Shared.ps1
-        }
         It "Tab completes all long options" {
             $BeExactly = @(
                 '--',
@@ -107,7 +108,7 @@ Describe "Vim TabExpansion2 Tests $($PSVersionTable.PSVersion) $($PSVersionTable
             $result = & $module TabExpansion2 -inputScript 'vim - ' `
                 -cursorColumn 5
             $result.CompletionMatches.CompletionText |
-            Should -BeExactly $BeExactly
+            Should -BeExactly ($BeExactly | Sort-Object -Unique -CaseSensitive)
         }
     }
     Context "Vim --servername TabExpansion2 Tests" {
@@ -117,7 +118,7 @@ Describe "Vim TabExpansion2 Tests $($PSVersionTable.PSVersion) $($PSVersionTable
             $VimProcess = Start-Process -FilePath $StartVim `
                 -ArgumentList $ArgumentList  -PassThru -WindowStyle Minimized `
                 -Verbose
-            while (-not ($VimProcess.Responding)) {
+            while (-not ((& $StartVim --serverlist) -contains 'VIMTABEXP')) {
                 Start-Sleep -Milliseconds 500 -Verbose
             }
         }
@@ -179,12 +180,12 @@ Describe "Vim TabExpansion2 Tests $($PSVersionTable.PSVersion) $($PSVersionTable
             $VimProcess = Start-Process -FilePath $StartVim `
                 -ArgumentList $ArgumentList  -PassThru -WindowStyle Minimized `
                 -Verbose
-            while (-not ($VimProcess.Responding)) {
+            while (-not ((& $StartVim --serverlist) -contains 'VIMTABEXP')) {
                 Start-Sleep -Milliseconds 500 -Verbose
             }
         }
 
-        It "-r Tab completes $TestFile.swp" {
+        It "-r Tab completes the test file swap file" {
             $result = & $module TabExpansion2 `
                 -inputScript 'vim -r ' -cursorColumn 7
             $result.CompletionMatches.CompletionText |
@@ -193,7 +194,7 @@ Describe "Vim TabExpansion2 Tests $($PSVersionTable.PSVersion) $($PSVersionTable
             } |
             Should -Contain $true
         }
-        It "-L Tab completes $TestFile.swp" {
+        It "-L Tab completes the test file swap file" {
             $result = & $module TabExpansion2 `
                 -inputScript 'vim -L ' -cursorColumn 7
             $result.CompletionMatches.CompletionText |
