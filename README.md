@@ -65,7 +65,9 @@ PowerShell warns that the externally managed dependencies `vim`, `ctags` and
 
 Add `Import-Module VimTabCompletion` to `$PROFILE`, because PowerShell does
 not activate completion until a module member is called in a session. Native
-commands like Vim are not module members.
+commands like Vim are not module members. Or use
+[jfishe / powershell-completions](https://github.com/jfishe/powershell-completions)
+to load VimTabCompletion the first time a vim command is completed.
 
 ## Building
 

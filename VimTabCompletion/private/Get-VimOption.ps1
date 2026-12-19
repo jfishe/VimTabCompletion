@@ -110,17 +110,12 @@ function Get-VimOption {
         [PSCustomObject]@{
             CompletionText  = '-A'
             ToolTip         = 'Start in Arabic mode'
-            ExcludeArgument = '-H|-F'
+            ExcludeArgument = '-H'
         }
         [PSCustomObject]@{
             CompletionText  = '-H'
             ToolTip         = 'Start in Hebrew mode'
-            ExcludeArgument = '-A|-F'
-        }
-        [PSCustomObject]@{
-            CompletionText  = '-F'
-            ToolTip         = 'Start in Farsi mode'
-            ExcludeArgument = '-A|-H'
+            ExcludeArgument = '-A'
         }
         [PSCustomObject]@{
             CompletionText = '-u'
@@ -160,7 +155,7 @@ function Get-VimOption {
         }
         [PSCustomObject]@{
             CompletionText = '-s'
-            ToolTip        = "-s <scriptin>`tRead Normal mode commands from file <scriptin>"
+            ToolTip        = "-s <scriptin>`tRead Normal mode commands from file <scriptin>; -s`tSilent (batch) mode (only for ""ex"")"
         }
         [PSCustomObject]@{
             CompletionText = '-w'
@@ -173,6 +168,14 @@ function Get-VimOption {
         [PSCustomObject]@{
             CompletionText = '--startuptime'
             ToolTip        = "--startuptime <file>`tWrite startup timing messages to <file>"
+        }
+        [PSCustomObject]@{
+            CompletionText = '--log'
+            ToolTip        = "--log <file>`tStart logging to <file> early"
+        }
+        [PSCustomObject]@{
+            CompletionText = '--stdio-channel'
+            ToolTip        = "--stdio-channel`tUse stdin and stdout as a channel"
         }
         [PSCustomObject]@{
             CompletionText = '--help'
@@ -214,6 +217,19 @@ function Get-VimOption {
             ExcludeArgument = '-v|-e|-E|-s|-d'
         }
         [PSCustomObject]@{
+            CompletionText  = '-d'
+            ToolTip         = "-d`tDiff mode (like ""vimdiff"")"
+            ExcludeArgument = '-v|-e|-E|-y'
+        }
+        [PSCustomObject]@{
+            CompletionText = '-R'
+            ToolTip        = "-R`tReadonly mode (like ""view"")"
+        }
+        [PSCustomObject]@{
+            CompletionText = '-Z'
+            ToolTip        = "-Z`tRestricted mode (like ""rvim"")"
+        }
+        [PSCustomObject]@{
             CompletionText = '-C'
             ToolTip        = "-C`tCompatible with Vi: 'compatible'"
         }
@@ -247,11 +263,10 @@ function Get-VimOption {
 
     # gvim GUI parameters
     $Argument += @(
-        # Not supported on Windows. Use gvim
-        # [PSCustomObject]@{
-        #     CompletionText = '-g'
-        #     ToolTip        = "-g`tRun using GUI (like ""gvim"")"
-        # }
+        [PSCustomObject]@{
+            CompletionText = '-g'
+            ToolTip        = "-g`tRun using GUI (like ""gvim"")"
+        }
         [PSCustomObject]@{
             CompletionText = '-f'
             ToolTip        = "-f`tForeground: Don't fork when starting GUI"
@@ -275,6 +290,14 @@ function Get-VimOption {
                 CompletionText = '--windowid'
                 ToolTip        = "--windowid <HWND> Open Vim inside another win32 widget"
             }
+            [PSCustomObject]@{
+                CompletionText = '-register'
+                ToolTip        = "-register`tRegister this gvim for OLE"
+            }
+            [PSCustomObject]@{
+                CompletionText = '-unregister'
+                ToolTip        = "-unregister`tUnregister gvim for OLE"
+            }
         }
     )
 
@@ -283,6 +306,10 @@ function Get-VimOption {
     $Wait = 'wait for files to have been edited'
     $Tab = 'but open tab page for each file'
     $Argument += @(
+        [PSCustomObject]@{
+            CompletionText = '--clientserver'
+            ToolTip        = "--clientserver <socket|x11|mswin>`tBackend for clientserver communication"
+        }
         [PSCustomObject]@{
             CompletionText = '--remote'
             ToolTip        = "--remote <files>`t$Remote"
