@@ -1,6 +1,6 @@
 @{
     RootModule           = 'VimTabCompletion.psm1'
-    ModuleVersion        = '1.3.1'
+    ModuleVersion        = '1.4.0'
     CompatiblePSEditions = @('Desktop', 'Core')
     GUID                 = 'aba6ecb5-eac2-4e5c-bd9c-ff310c66af49'
     Author               = 'John D. Fisher'

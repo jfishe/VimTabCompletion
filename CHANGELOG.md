@@ -13,15 +13,25 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 ## [Unreleased]
 
+<!-- ### Added -->
+
+<!-- ### Changed -->
+
+<!-- ### Deprecated -->
+
+<!-- ### Removed -->
+
+<!-- ### Fixed -->
+
+<!-- ### Security -->
+
+## [1.4.0] - 2026-12-19
+
 ### Added
 
 - Complete `-g` ([#4]), `-d`, `-R`, `-Z`, `--log`, `--stdio-channel` and
   `--clientserver`, and on Windows `-register` and `-unregister`, per
   `vim --help` for Vim 9.2. The `-s` tooltip also describes silent mode.
-
-### Removed
-
-- `-F` completion. Vim no longer has Farsi mode.
 
 ### Changed
 
@@ -49,10 +59,9 @@ The format is based on [Keep a Changelog], and this project adheres to
 - CHANGELOG follows [Keep a Changelog], written by hand.
 - Default branch is `main`.
 
-<!-- ### Deprecated -->
-
 ### Removed
 
+- `-F` completion. Vim no longer has Farsi mode.
 - Remove AppVeyor, PSDepend, BuildHelpers, PSDeploy and git-chglog.
 - Remove the unused `sthArgumentCompleter` build dependency.
 
@@ -72,8 +81,8 @@ The format is based on [Keep a Changelog], and this project adheres to
   internal `Invoke-Git` does the same.
 - `vim -t` completes tags from the repository root in a subfolder on Windows
   PowerShell 5.1, which passed `readtags` the bare name `tags`.
-
-<!-- ### Security -->
+- `vim -t` completes tag names that contain spaces, e.g., Markdown section
+  titles, and tag names with `[`, `*` or `?`.
 
 ## [1.3.2] - 2020-09-22
 
@@ -181,10 +190,11 @@ The format is based on [Keep a Changelog], and this project adheres to
 [1.3.0]: https://github.com/jfishe/VimTabCompletion/compare/1.2.1...1.3.0
 [1.3.1]: https://github.com/jfishe/VimTabCompletion/compare/1.3.0...1.3.1
 [1.3.2]: https://www.powershellgallery.com/packages/VimTabCompletion/1.3.2
+[1.4.0]: https://github.com/jfishe/VimTabCompletion/compare/1.3.1...1.4.0
 [#2]: https://github.com/jfishe/VimTabCompletion/issues/2
 [#4]: https://github.com/jfishe/VimTabCompletion/issues/4
 [jfishe / powershell-completions]: https://github.com/jfishe/powershell-completions
 [keep a changelog]: https://keepachangelog.com/en/1.1.0/
 [plastermoduletemplate]: https://github.com/jfishe/PlasterModuleTemplate
 [semantic versioning]: https://semver.org/spec/v2.0.0.html
-[unreleased]: https://github.com/jfishe/VimTabCompletion/compare/1.3.1...HEAD
+[unreleased]: https://github.com/jfishe/VimTabCompletion/compare/1.4.0...HEAD
