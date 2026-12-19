@@ -34,7 +34,7 @@ Describe "Invoke-Vim Tests" -Skip:$NoVimBat {
             $ExpectedMessage += 'or in $Env:VIMRUNTIME.'
 
             { & $module Invoke-Vim -VimPath 'Nowhere' } |
-            Should -Throw -ExpectedMessage $ExpectedMessage `
+            Should -Throw -ExpectedMessage ([WildcardPattern]::Escape($ExpectedMessage)) `
                 -ExceptionType ([System.Management.Automation.RuntimeException])
         }
         It '$Env:VIMRUNTIME; Invoke-Vim -VimPath ''Nowhere'' should not throw' {
@@ -50,12 +50,11 @@ Describe "Invoke-Vim Tests" -Skip:$NoVimBat {
             Should -Not -Throw
         }
         It '$Env:VIM=Nowhere; Invoke-Vim -VimPath ''vim.bat'' should throw MethodInvocationException' {
-            $VimLocation = "TestDrive:\vim\vim82\"
-            New-Item -Path $VimLocation -ItemType Directory -Verbose
-            New-Item -Path $VimLocation -Name 'vim.exe' -ItemType File -Verbose
+            # Empty vim.exe where vim.bat looks: "%VIM%\<version>\vim.exe".
+            $VimLocation = "TestDrive:\vim\$VimVersion\"
+            $null = New-Item -Path $VimLocation -ItemType Directory
+            $null = New-Item -Path $VimLocation -Name 'vim.exe' -ItemType File
             $Env:VIM = Split-Path $VimLocation
-            Write-Warning "`$Env:VIM: $Env:VIM"
-            # Copy-Item "$VimRuntime\vim.exe" $VimLocation -Verbose
 
             { & $module Invoke-Vim -VimPath 'vim.bat' --cmd 'qa!'} |
             Should -Throw `
