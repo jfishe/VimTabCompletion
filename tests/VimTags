@@ -15,4 +15,5 @@ ConfirmPreference	VimTabCompletion.Build.ps1	/^    $Global:ConfirmPreference = $
 ConfirmPreference	VimTabCompletion.Build.ps1	/^    $Global:ConfirmPreference = 'None'$/;"	v
 DeployParams	VimTabCompletion.Build.ps1	/^        $DeployParams = @{$/;"	v
 Destination	VimTabCompletion.Build.ps1	/^    $Script:Destination = Join-Path -Path $Script:Output -ChildPath $Script:ModuleName$/;"	v
+Vim Tab Completion	README.md	/^# Vim Tab Completion$/;"	c
 

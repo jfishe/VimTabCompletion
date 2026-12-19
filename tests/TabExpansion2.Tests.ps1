@@ -178,7 +178,8 @@ Describe "Vim TabExpansion2 Tests $($PSVersionTable.PSVersion) $($PSVersionTable
                 'Building',
                 'ConfirmPreference',
                 'DeployParams',
-                'Destination'
+                'Destination',
+                "'Vim Tab Completion'"
             )
             $result.CompletionMatches.CompletionText |
             Should -BeExactly $CompletionText
@@ -189,6 +190,26 @@ Describe "Vim TabExpansion2 Tests $($PSVersionTable.PSVersion) $($PSVersionTable
             $CompletionText = 'ArgumentList'
             $result.CompletionMatches.CompletionText |
             Should -BeExactly $CompletionText
+        }
+        It "Vim -t Arg completes ArgumentList unquoted" {
+            $result = & $module TabExpansion2 `
+                -inputScript 'vim -t Arg' -cursorColumn 10
+            $result.CompletionMatches.CompletionText |
+            Should -BeExactly 'ArgumentList'
+        }
+        It "Vim -t Vim completes a tag with spaces, quoted" {
+            $result = & $module TabExpansion2 `
+                -inputScript 'vim -t Vim' -cursorColumn 10
+            $result.CompletionMatches.CompletionText |
+            Should -BeExactly "'Vim Tab Completion'"
+            $result.CompletionMatches.ListItemText |
+            Should -BeExactly 'Vim Tab Completion'
+        }
+        It "Vim -t 'Vim T completes a tag with spaces after an opening quote" {
+            $result = & $module TabExpansion2 `
+                -inputScript "vim -t 'Vim T" -cursorColumn 13
+            $result.CompletionMatches.CompletionText |
+            Should -BeExactly "'Vim Tab Completion'"
         }
         AfterAll {
             Pop-Location
@@ -207,7 +228,7 @@ Describe "Vim TabExpansion2 Tests $($PSVersionTable.PSVersion) $($PSVersionTable
             $result = & $module TabExpansion2 `
                 -inputScript 'vim -t ' -cursorColumn 7
             $result.CompletionMatches.CompletionText |
-            Should -BeExactly 'ArgumentList', 'Building', 'ConfirmPreference', 'DeployParams', 'Destination'
+            Should -BeExactly 'ArgumentList', 'Building', 'ConfirmPreference', 'DeployParams', 'Destination', "'Vim Tab Completion'"
         }
         It "Vim -t in a folder outside any repository completes nothing" {
             $NoRepo = Join-Path (Get-Item 'TestDrive:\').FullName 'norepo'

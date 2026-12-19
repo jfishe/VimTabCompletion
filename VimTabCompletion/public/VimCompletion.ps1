@@ -260,24 +260,36 @@ function VimCompletion {
                 return $EmptyResult
             }
 
-            # FullName: Windows PowerShell 5.1 turns a FileInfo into its bare Name.
-            $CompletionText = & $Command -t "$($TagFile.FullName)" -l |
-                ForEach-Object -Process {
-                    ($_.Split())[0]
-                } |
-                Sort-Object -Unique -CaseSensitive |
-                ForEach-Object -Process {
-                    [PSCustomObject]@{
-                        CompletionText = $_
-                    }
-                }
-
             $ToolTip = Get-VimOption |
                 Where-Object { $_.CompletionText -clike $Matches[0] }
             $ToolTip = $ToolTip.ToolTip
 
-            $CompletionText |
-                Where-Object { $_.CompletionText -like "$WordToComplete*" } |
+            # The user may have typed an opening quote, e.g., vim -t 'Vim Ta,
+            # which PowerShell closes before passing it here: 'Vim Ta'
+            $Word = $WordToComplete -replace '^([''"])(.*?)\1?$', '$2'
+
+            # Tag file fields are tab separated; the tag name, which may contain
+            # spaces, is the first field.
+            # FullName: Windows PowerShell 5.1 turns a FileInfo into its bare Name.
+            & $Command -t "$($TagFile.FullName)" -l |
+                ForEach-Object -Process {
+                    $_.Split("`t")[0]
+                } |
+                Where-Object {
+                    $_.StartsWith($Word, [StringComparison]::OrdinalIgnoreCase)
+                } |
+                Sort-Object -Unique -CaseSensitive |
+                ForEach-Object -Process {
+                    # Quote names PowerShell would otherwise split or interpret.
+                    $CompletionText = $_
+                    if ($_ -match '[\s`$''"(){};,|&@#<>]') {
+                        $CompletionText = "'$($_ -replace "'", "''")'"
+                    }
+                    [PSCustomObject]@{
+                        CompletionText = $CompletionText
+                        ListItemText   = $_
+                    }
+                } |
                 New-TabItem -Line $LastBlock `
                     -ResultType 'ParameterValue' -ToolTip $ToolTip
 

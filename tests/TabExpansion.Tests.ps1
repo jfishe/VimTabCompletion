@@ -160,7 +160,8 @@ Describe "Vim TabExpansion Tests $($PSVersionTable.PSVersion) $($PSVersionTable.
                 'Building' ,
                 'ConfirmPreference' ,
                 'DeployParams' ,
-                'Destination'
+                'Destination' ,
+                "'Vim Tab Completion'"
             )
             $result.CompletionText |
             Should -BeExactly $CompletionText
@@ -170,6 +171,13 @@ Describe "Vim TabExpansion Tests $($PSVersionTable.PSVersion) $($PSVersionTable.
             $CompletionText = 'ArgumentList'
             $result.CompletionText |
             Should -BeExactly $CompletionText
+        }
+        It "Vim -t Vim completes a tag with spaces, quoted" {
+            $result = & $module TabExpansion 'vim -t Vim' ' '
+            $result.CompletionText |
+            Should -BeExactly "'Vim Tab Completion'"
+            $result.ListItemText |
+            Should -BeExactly 'Vim Tab Completion'
         }
         AfterAll {
             Pop-Location
@@ -187,7 +195,7 @@ Describe "Vim TabExpansion Tests $($PSVersionTable.PSVersion) $($PSVersionTable.
         It "Vim -t in a subfolder completes tags from the repository root" {
             $result = & $module TabExpansion 'vim -t ' ' '
             $result.CompletionText |
-            Should -BeExactly 'ArgumentList', 'Building', 'ConfirmPreference', 'DeployParams', 'Destination'
+            Should -BeExactly 'ArgumentList', 'Building', 'ConfirmPreference', 'DeployParams', 'Destination', "'Vim Tab Completion'"
         }
         It "Vim -t in a folder outside any repository completes nothing" {
             $NoRepo = Join-Path (Get-Item 'TestDrive:\').FullName 'norepo'
