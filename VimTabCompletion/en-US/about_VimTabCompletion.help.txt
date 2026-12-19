@@ -44,12 +44,20 @@ TROUBLESHOOTING NOTE:
     member is called. Native commands like Vim are not module members, so
     completion does not work without importing the module.
 
+    Alternatively, jfishe/powershell-completions lazy loads VimTabCompletion
+    the first time vim, vimdiff, gvim, gvimdiff or evim is completed, so
+    importing the module does not slow PowerShell startup:
+    https://github.com/jfishe/powershell-completions
+
   vim -r or -L completion polutes $Error due to a PowerShell issue, which will
   be patched in after 7.0.3. Invoke-Vim provides a workaround using
   [System.Diagnostics.Process].
 
-  Vim for Win32 does not support -g, so not implemented. Use gvim or
-  `Invoke-Vim -g` instead.
+  Invoke-Vim -g is an Invoke-Vim switch that starts gvim.exe instead of
+  vim.exe. To pass -g to vim.exe, escape or quote it:
+
+    Invoke-Vim `-g
+    Invoke-Vim '-g'
 
   Invoke-Vim -c '10sleep' -c 'qa!'
     Invoke-Vim: Cannot bind parameter because parameter 'c' is specified more
@@ -67,10 +75,9 @@ TROUBLESHOOTING NOTE:
  Not implemented:
     vimtutor
     nvim
-    -P <parent title> Open Vim inside parent application
-    --windowid <HWND> Open Vim inside another win32 widget
     -X Do not connect to X server
     -T <terminal>        Set terminal type to <terminal>
+    --gui-dialog-file {fname}  For testing: write dialog text
 
     Arguments recognised by gvim (GTK+ version):
        -font <font>         Use <font> for normal text (also: -fn)

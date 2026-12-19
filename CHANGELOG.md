@@ -13,9 +13,21 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 ## [Unreleased]
 
-<!-- ### Added -->
+### Added
+
+- Complete `-g` ([#4]), `-d`, `-R`, `-Z`, `--log`, `--stdio-channel` and
+  `--clientserver`, and on Windows `-register` and `-unregister`, per
+  `vim --help` for Vim 9.2. The `-s` tooltip also describes silent mode.
+
+### Removed
+
+- `-F` completion. Vim no longer has Farsi mode.
 
 ### Changed
+
+- README and about_VimTabCompletion point to
+  [jfishe / powershell-completions] for lazy-loading completion in new
+  sessions ([#2]).
 
 - Build, test and publish per [PlasterModuleTemplate] 0.2.0:
   - GitHub Actions replaces AppVeyor. CI builds once with PowerShell 7, then
@@ -160,6 +172,9 @@ The format is based on [Keep a Changelog], and this project adheres to
 [1.3.0]: https://github.com/jfishe/VimTabCompletion/compare/1.2.1...1.3.0
 [1.3.1]: https://github.com/jfishe/VimTabCompletion/compare/1.3.0...1.3.1
 [1.3.2]: https://www.powershellgallery.com/packages/VimTabCompletion/1.3.2
+[#2]: https://github.com/jfishe/VimTabCompletion/issues/2
+[#4]: https://github.com/jfishe/VimTabCompletion/issues/4
+[jfishe / powershell-completions]: https://github.com/jfishe/powershell-completions
 [keep a changelog]: https://keepachangelog.com/en/1.1.0/
 [plastermoduletemplate]: https://github.com/jfishe/PlasterModuleTemplate
 [semantic versioning]: https://semver.org/spec/v2.0.0.html

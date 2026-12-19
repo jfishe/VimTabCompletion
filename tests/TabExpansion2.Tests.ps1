@@ -8,9 +8,11 @@ Describe "Vim TabExpansion2 Tests $($PSVersionTable.PSVersion) $($PSVersionTable
             $BeExactly = @(
                 '--',
                 '--clean',
+                '--clientserver',
                 '--cmd',
                 '--help',
                 '--literal',
+                '--log',
                 '--nofork',
                 '--noplugin',
                 '--not-a-term',
@@ -27,6 +29,7 @@ Describe "Vim TabExpansion2 Tests $($PSVersionTable.PSVersion) $($PSVersionTable
                 '--serverlist',
                 '--servername',
                 '--startuptime',
+                '--stdio-channel',
                 '--ttyfail',
                 '--version'
             )
@@ -47,12 +50,16 @@ Describe "Vim TabExpansion2 Tests $($PSVersionTable.PSVersion) $($PSVersionTable
                 '-c',
                 '-C',
                 '--clean',
+                '--clientserver',
                 '--cmd',
                 '-D',
+                '-d',
+                '-g',
+                '-R',
+                '-Z',
                 '-e',
                 '-E',
                 '-f',
-                '-F',
                 '-h',
                 '-H',
                 '--help',
@@ -60,6 +67,7 @@ Describe "Vim TabExpansion2 Tests $($PSVersionTable.PSVersion) $($PSVersionTable
                 '-l',
                 '-L',
                 '--literal',
+                '--log',
                 '-m',
                 '-M',
                 '-n',
@@ -88,6 +96,7 @@ Describe "Vim TabExpansion2 Tests $($PSVersionTable.PSVersion) $($PSVersionTable
                 '--serverlist',
                 '--servername',
                 '--startuptime',
+                '--stdio-channel',
                 '-t',
                 '--ttyfail',
                 '-u',
@@ -96,7 +105,9 @@ Describe "Vim TabExpansion2 Tests $($PSVersionTable.PSVersion) $($PSVersionTable
                 '-V',
                 '--version',
                 '-w',
-                '-W'
+                '-W',
+                '-register',
+                '-unregister'
             )
             if ($IsWindows) {
                 $BeExactly += '--windowid'

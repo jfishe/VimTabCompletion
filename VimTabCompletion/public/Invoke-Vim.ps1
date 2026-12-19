@@ -16,7 +16,8 @@
     which is read to locate vim.exe. The path to the excecutable may be
     specified.
 .PARAMETER g
-    Start gvim instead of vim.
+    Start gvim.exe instead of vim.exe. To pass -g through to vim.exe, escape
+    or quote it, e.g., Invoke-Vim `-g or Invoke-Vim '-g'.
 .PARAMETER CreateNoWindow
     Do not open a window. Similar to start hidden.
 .PARAMETER RedirectStandardError
