@@ -26,13 +26,14 @@ NOTE:
   VimCompletion completes Vim OPTIONS when called by TabExpansion or
   TabExpansion2 via Register-ArgumentCompleter.
 
-  Invoke-Vim locates and starts the Vim or Gvim executable. It assumes vim.bat
-  is in $Env:PATH. Override with Invoke-Vim -VimPath C:\tools\vim\vim82\vim.bat.
+  Invoke-Vim locates and starts the Vim or Gvim executable.
+  E.g., it prefers vim.bat and falls back to the first executable in $Env:PATH.
+  Override with Invoke-Vim -VimPath C:\tools\vim\vim82\vim.bat.
 
   Invoke-Vim reads $Env:VIM_EXE_DIR and Vim folder name, e.g.
-  vim82, from vim.bat. As with vim.bat, $Env:VIM overrides $Env:VIM_EXE_DIR but
+  vim92, from vim.bat. As with vim.bat, $Env:VIM overrides $Env:VIM_EXE_DIR but
   uses the Vim folder name. $Env:VIMRUNTIME overrides all and should contain
-  the full path to the executable, e.g., C:\tools\vim\vim82.
+  the full path to the executable, e.g., C:\tools\vim\vim92.
 
 TROUBLESHOOTING NOTE:
   Vim completion does not work after re-starting PowerShell.
