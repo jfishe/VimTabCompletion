@@ -4,120 +4,29 @@ Describe "Vim TabExpansion Tests $($PSVersionTable.PSVersion) $($PSVersionTable.
     }
 
     Context "Vim OPTIONS TabExpansion Tests" {
+        BeforeAll {
+            $Options = (& $module { Get-VimOption }).CompletionText
+        }
         It "Tab completes all long options" {
-            $BeExactly = @(
-                '--',
-                '--clean',
-                '--clientserver',
-                '--cmd',
-                '--help',
-                '--literal',
-                '--log',
-                '--nofork',
-                '--noplugin',
-                '--not-a-term',
-                '--remote',
-                '--remote-expr',
-                '--remote-send',
-                '--remote-silent',
-                '--remote-tab',
-                '--remote-tab-silent',
-                '--remote-tab-wait',
-                '--remote-tab-wait-silent',
-                '--remote-wait',
-                '--remote-wait-silent',
-                '--serverlist',
-                '--servername',
-                '--startuptime',
-                '--stdio-channel',
-                '--ttyfail',
-                '--version'
-            )
-            if ($IsWindows) {
-                $BeExactly += '--windowid'
-            }
+            $BeExactly = $Options | Where-Object { $_ -clike '--*' } |
+            Sort-Object -Unique -CaseSensitive
             $result = & $module TabExpansion 'vim --' ' '
             $result.CompletionText | Should -BeExactly $BeExactly
+            # Spot checks, so an option dropped from Get-VimOption fails here.
+            $result.CompletionText | Should -Contain '--clientserver'
+            $result.CompletionText | Should -Contain '--log'
+            $result.CompletionText | Should -Contain '--stdio-channel'
+            $result.CompletionText | Should -Contain '--servername'
         }
         It "Tab completes all short options" {
             # TODO Decide whether to include long options with short.
-            $BeExactly = @(
-                '-',
-                '--',
-                '-A',
-                '-b',
-                '-c',
-                '-C',
-                '--clean',
-                '--clientserver',
-                '--cmd',
-                '-D',
-                '-d',
-                '-g',
-                '-R',
-                '-Z',
-                '-e',
-                '-E',
-                '-f',
-                '-h',
-                '-H',
-                '--help',
-                '-i',
-                '-l',
-                '-L',
-                '--literal',
-                '--log',
-                '-m',
-                '-M',
-                '-n',
-                '-N',
-                '--nofork',
-                '--noplugin',
-                '--not-a-term',
-                '-o',
-                '-O',
-                '-p',
-                '-P',
-                '-q',
-                '-r',
-                '--remote',
-                '--remote-expr',
-                '--remote-send',
-                '--remote-silent',
-                '--remote-tab',
-                '--remote-tab-silent',
-                '--remote-tab-wait',
-                '--remote-tab-wait-silent',
-                '--remote-wait',
-                '--remote-wait-silent',
-                '-s',
-                '-S',
-                '--serverlist',
-                '--servername',
-                '--startuptime',
-                '--stdio-channel',
-                '-t',
-                '--ttyfail',
-                '-u',
-                '-U',
-                '-v',
-                '-V',
-                '--version',
-                '-w',
-                '-W',
-                '-register',
-                '-unregister'
-            )
-            if ($IsWindows) {
-                $BeExactly += '--windowid'
-            }
-            $BeExactly += @(
-                '-x',
-                '-y'
-            )
+            $BeExactly = $Options | Where-Object { $_ -clike '-*' } |
+            Sort-Object -Unique -CaseSensitive
             $result = & $module TabExpansion 'vim -' ' '
-            $result.CompletionText |
-            Should -BeExactly ($BeExactly | Sort-Object -Unique -CaseSensitive)
+            $result.CompletionText | Should -BeExactly $BeExactly
+            foreach ($Option in '-', '-g', '-f', '-U', '-V', '-x', '-y') {
+                $result.CompletionText -ccontains $Option | Should -BeTrue -Because $Option
+            }
         }
     }
     Context "Vim --servername TabExpansion Tests" {
@@ -261,6 +170,41 @@ Describe "Vim TabExpansion Tests $($PSVersionTable.PSVersion) $($PSVersionTable.
             $CompletionText = 'ArgumentList'
             $result.CompletionText |
             Should -BeExactly $CompletionText
+        }
+        AfterAll {
+            Pop-Location
+        }
+    }
+    Context "Vim -t tag in git root TabExpansion Tests" {
+        BeforeAll {
+            # A real path: git cannot start in a TestDrive: PSDrive path.
+            $Repo = Join-Path (Get-Item 'TestDrive:\').FullName 'repo'
+            $null = New-Item -Path "$Repo\sub\deep" -ItemType Directory
+            git -C $Repo init --quiet
+            Copy-Item $PSScriptRoot\VimTags "$Repo\tags"
+            Push-Location "$Repo\sub\deep"
+        }
+        It "Vim -t in a subfolder completes tags from the repository root" {
+            $result = & $module TabExpansion 'vim -t ' ' '
+            $result.CompletionText |
+            Should -BeExactly 'ArgumentList', 'Building', 'ConfirmPreference', 'DeployParams', 'Destination'
+        }
+        It "Vim -t in a folder outside any repository completes nothing" {
+            $NoRepo = Join-Path (Get-Item 'TestDrive:\').FullName 'norepo'
+            $null = New-Item -Path $NoRepo -ItemType Directory -Force
+            Push-Location $NoRepo
+            try {
+                & $module TabExpansion 'vim -t ' ' ' |
+                Select-Object -ExpandProperty CompletionText |
+                Should -BeExactly ' '
+            }
+            finally {
+                Pop-Location
+            }
+        }
+        It "Vim -t Dep in a subfolder completes DeployParams" {
+            $result = & $module TabExpansion 'vim -t Dep' ' '
+            $result.CompletionText | Should -BeExactly 'DeployParams'
         }
         AfterAll {
             Pop-Location

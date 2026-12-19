@@ -187,19 +187,14 @@ function VimCompletion {
         for ($i = 1; $i -lt $CommandAst.CommandElements.Count; $i++) {
             $Extent = $CommandAst.CommandElements[$i].Extent
             if ($CursorPosition -lt $Extent.EndColumnNumber) {
-                # The cursor is in the middle of a word to complete.
+                # The cursor is in or before this word: inside it, or in the
+                # whitespace that precedes it.
                 $PreviousWord = $CommandAst.CommandElements[$i - 1].Extent.Text
                 break
             }
             elseif ($CursorPosition -eq $Extent.EndColumnNumber) {
                 # The cursor is immediately after the current word.
                 $PreviousWord = $Extent.Text
-                break
-            }
-            elseif ($CursorPosition -lt $Extent.StartColumnNumber) {
-                # The cursor is within whitespace between the previous and
-                # current words.
-                $PreviousWord = $CommandAst.CommandElements[$i - 1].Extent.Text
                 break
             }
             elseif (
@@ -265,7 +260,8 @@ function VimCompletion {
                 return $EmptyResult
             }
 
-            $CompletionText = & $Command -t "$TagFile" -l |
+            # FullName: Windows PowerShell 5.1 turns a FileInfo into its bare Name.
+            $CompletionText = & $Command -t "$($TagFile.FullName)" -l |
                 ForEach-Object -Process {
                     ($_.Split())[0]
                 } |
@@ -374,20 +370,8 @@ function VimCompletion {
             $VimOption = $Matches[0]
             $FileToComplete = $WordToComplete.Substring($VimOption.Length)
 
-            if ($PreviousWord -match "'") {
-                # Issue #3: prevent -V10-V10'C:\
-                # Quotes lose track of the ParameterName, since the return is
-                # ProviderItem and ProviderContainer with -V[N] prepended.
-                # Don't re-quote or prepend -V[N] if a quote is already
-                # present.
-                Get-VimChildItem -Path "$FileToComplete*" ` -ToolTip $ToolTip |
-                    New-TabItem -Line $LastBlock
-            }
-            else {
-                Get-VimChildItem -Path "$FileToComplete*" -Quote `
-                    -ToolTip $ToolTip |
-                    New-TabItem -Line $LastBlock -VimOption "${VimOption}"
-            }
+            Get-VimChildItem -Path "$FileToComplete*" -Quote -ToolTip $ToolTip |
+                New-TabItem -Line $LastBlock -VimOption "${VimOption}"
         }
         '^[-+]' {
             # Expand -, -- and + OPTIONS

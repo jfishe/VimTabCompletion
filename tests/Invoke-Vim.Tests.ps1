@@ -1,6 +1,45 @@
 BeforeDiscovery {
     # These tests read vim.bat, which vim-win32-installer (and Chocolatey) can create.
     $NoVimBat = -not (Get-Command -CommandType Application -Name vim.bat -ErrorAction Ignore)
+    $NoVim = -not (Get-Command -CommandType Application -Name vim -ErrorAction Ignore)
+}
+
+Describe "Invoke-Vim output Tests" -Skip:$NoVim {
+    BeforeAll {
+        . $PSScriptRoot/Shared.ps1
+        # Shared.ps1 resolves vim.bat to vim.exe; pass vim.exe itself as -VimPath.
+        $VimExe = "$StartVim"
+    }
+    AfterAll {
+        Remove-Item Env:\VIM_EXE_DIR -Force -ErrorAction Ignore
+    }
+
+    It "-VimPath vim.exe starts that vim.exe" {
+        $result = & $module Invoke-Vim -VimPath $VimExe -Raw -RedirectStandardOutput --version
+        $result.Command | Should -BeExactly "$VimExe --version"
+        $result.Output[0] | Should -Match '^VIM - Vi IMproved'
+    }
+    It "without -Raw writes stdout lines to the pipeline" {
+        $result = & $module Invoke-Vim -VimPath $VimExe -RedirectStandardOutput --version
+        @($result).Count | Should -BeGreaterThan 1
+        $result[0] | Should -Match '^VIM - Vi IMproved'
+    }
+    It "without -Raw writes stderr lines as errors" {
+        # vim -L lists swap files on stderr.
+        $result = & $module Invoke-Vim -VimPath $VimExe -RedirectStandardError `
+            -RedirectStandardOutput --noplugin -L -ErrorAction Continue 2>&1
+        $result | Where-Object { $_ -is [System.Management.Automation.ErrorRecord] } |
+        Should -Not -BeNullOrEmpty
+    }
+    It "-Quiet returns nothing" {
+        & $module Invoke-Vim -VimPath $VimExe -RedirectStandardOutput -Quiet --version |
+        Should -BeNullOrEmpty
+    }
+    It "-Split '' returns stdout as one string" {
+        $result = & $module Invoke-Vim -VimPath $VimExe -RedirectStandardOutput -Split '' --version
+        @($result).Count | Should -Be 1
+        $result | Should -Match "`n"
+    }
 }
 
 Describe "Invoke-Vim Tests" -Skip:$NoVimBat {

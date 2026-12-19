@@ -427,17 +427,30 @@ Task Test {
     $config.CodeCoverage.Enabled = $true
     $config.CodeCoverage.Path = $Script:ModulePath
     $config.CodeCoverage.OutputPath = Join-Path -Path $Script:Output -ChildPath "Coverage_$Script:Edition.xml"
+    # Pester reports the target but does not fail below it; the assert below does.
+    # Each edition misses the other's version-specific lines, so the floor is per run.
+    $config.CodeCoverage.CoveragePercentTarget = 90
 
     # The Invoke-Vim tests start Vim, which must not stop to ask for confirmation.
     $confirmPreference = $Global:ConfirmPreference
     $Global:ConfirmPreference = 'None'
+    # No test needs node. Locally, vimrc plugins such as coc.nvim start node, which
+    # outlives Vim; an invalid option makes node exit at once. CI has no vimrc.
+    $nodeOptions = $env:NODE_OPTIONS
+    if (-not $env:CI) {
+        $env:NODE_OPTIONS = '--invalid-option'
+    }
     try {
         $result = Invoke-Pester -Configuration $config
     }
     finally {
         $Global:ConfirmPreference = $confirmPreference
+        $env:NODE_OPTIONS = $nodeOptions
     }
     assert ($result.FailedCount -eq 0) "$($result.FailedCount) test(s) failed."
+    $coverage = $result.CodeCoverage
+    assert ($coverage.CoveragePercent -ge $coverage.CoveragePercentTarget) (
+        'Code coverage {0:N2}% is below the {1}% target.' -f $coverage.CoveragePercent, $coverage.CoveragePercentTarget)
 }
 
 # Synopsis: Build, test and publish to -Repository.

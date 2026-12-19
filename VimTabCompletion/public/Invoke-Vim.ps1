@@ -166,14 +166,18 @@ function Invoke-Vim {
     $p = New-Object System.Diagnostics.Process
     $p.StartInfo = $pinfo
     $null = $p.Start()
+    # Read the redirected streams before waiting. Vim blocks once a pipe buffer
+    # fills (4 KB on .NET Framework), and would never exit if we waited first.
+    $stdoutTask = if ($pinfo.RedirectStandardOutput) { $p.StandardOutput.ReadToEndAsync() }
+    $stderrTask = if ($pinfo.RedirectStandardError) { $p.StandardError.ReadToEndAsync() }
     if ( $NoFork ) { $p.WaitForExit() }
     if ($Quiet) {
         return
     }
     else {
         #there was a newline in output...
-        if ($null -ne $p.StandardOutput -and (
-                $stdout = $p.StandardOutput.ReadToEnd())
+        if ($null -ne $stdoutTask -and (
+                $stdout = $stdoutTask.GetAwaiter().GetResult())
         ) {
             if ($split) {
                 $stdout = $stdout -split "`n"  | Where-Object { $_ }
@@ -183,8 +187,8 @@ function Invoke-Vim {
                 $item
             }
         }
-        if ($null -ne $p.StandardError -and (
-                $stderr = $p.StandardError.ReadToEnd())
+        if ($null -ne $stderrTask -and (
+                $stderr = $stderrTask.GetAwaiter().GetResult())
         ) {
             if ($split) {
                 $stderr = $stderr -split "`n" | Where-Object { $_ }

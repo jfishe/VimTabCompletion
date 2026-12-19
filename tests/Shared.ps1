@@ -6,7 +6,7 @@ if (-not $Script:moduleManifestPath) {
 }
 $Script:ModuleRoot = Split-Path -Path $Script:moduleManifestPath -Parent
 $Script:ModuleName = Split-Path -Path $Script:ModuleRoot -Leaf
-Remove-Module $Script:ModuleName -Force *>$null
+Remove-Module $Script:ModuleName -Force -ErrorAction Ignore
 
 [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseDeclaredVarsMoreThanAssigments', '')]
 $module = Import-Module $Script:moduleManifestPath -Force -PassThru

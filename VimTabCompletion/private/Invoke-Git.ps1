@@ -99,13 +99,17 @@ Function Invoke-Git {
     $p = New-Object System.Diagnostics.Process
     $p.StartInfo = $pinfo
     $null = $p.Start()
+    # Read the redirected streams before waiting: git blocks once a pipe buffer
+    # fills (4 KB on .NET Framework), and would never exit if we waited first.
+    $stdoutTask = if ($pinfo.RedirectStandardOutput) { $p.StandardOutput.ReadToEndAsync() }
+    $stderrTask = if ($pinfo.RedirectStandardError) { $p.StandardError.ReadToEndAsync() }
     $p.WaitForExit()
     if ($Quiet) {
         return
     }
     else {
         #there was a newline in output...
-        if ($stdout = $p.StandardOutput.ReadToEnd()) {
+        if ($null -ne $stdoutTask -and ($stdout = $stdoutTask.GetAwaiter().GetResult())) {
             if ($split) {
                 $stdout = $stdout -split "`n"  | Where-Object { $_ }
             }
@@ -113,7 +117,7 @@ Function Invoke-Git {
                 $item.trim()
             }
         }
-        if ($stderr = $p.StandardError.ReadToEnd()) {
+        if ($null -ne $stderrTask -and ($stderr = $stderrTask.GetAwaiter().GetResult())) {
             if ($split) {
                 $stderr = $stderr -split "`n" | Where-Object { $_ }
             }

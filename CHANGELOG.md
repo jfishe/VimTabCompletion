@@ -37,6 +37,9 @@ The format is based on [Keep a Changelog], and this project adheres to
   - `./build.ps1 -Bootstrap` installs the build dependencies in
     `requirements.psd1` with PSResourceGet.
   - Tests use Pester 5 syntax and run on Pester 5 and 6.
+  - The `Test` task fails when code coverage is below 90%. New unit tests
+    need no Vim, and one table of completion cases runs through both
+    `TabExpansion` and `TabExpansion2`.
   - New `Analyze` task runs PSScriptAnalyzer with
     `PSScriptAnalyzerSettings.psd1`.
   - The build compiles one `.psm1`.
@@ -63,6 +66,12 @@ The format is based on [Keep a Changelog], and this project adheres to
 - `vim -r` and `vim -L` completion no longer hangs when a plugin, e.g.,
   coc.nvim, starts a process that keeps Vim's output open: `Get-VimSwapFile`
   runs `vim --noplugin -L`.
+- `Invoke-Vim` no longer hangs on Windows PowerShell 5.1 when Vim writes more
+  than 4 KB to a redirected stream, e.g., `--version` or many swap files for
+  `vim -L`: it reads stdout and stderr before waiting for Vim to exit. The
+  internal `Invoke-Git` does the same.
+- `vim -t` completes tags from the repository root in a subfolder on Windows
+  PowerShell 5.1, which passed `readtags` the bare name `tags`.
 
 <!-- ### Security -->
 
