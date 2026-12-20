@@ -60,8 +60,10 @@ Find-PSResource -Name VimTabCompletion
 Install-PSResource -Name VimTabCompletion
 ```
 
-On import, VimTabCompletion warns if `vim`, `readtags` or `git` is not on
-PATH. Install them as described above.
+On import, VimTabCompletion warns if `vim` is not on PATH. `readtags` and
+`git` are needed only for tag completion. To check for them too, run
+`$VerbosePreference = 'Continue'; Import-Module VimTabCompletion -Force`.
+Install them as described above.
 
 Add `Import-Module VimTabCompletion` to `$PROFILE`, because PowerShell does
 not activate completion until a module member is called in a session. Native

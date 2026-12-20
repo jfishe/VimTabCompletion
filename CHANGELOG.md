@@ -27,8 +27,9 @@ The format is based on [Keep a Changelog], and this project adheres to
 ### Fixed
 
 - Install and update no longer warn that `vim`, `ctags` and `git` are missing
-  modules. Instead, importing the module warns about any of `vim`, `readtags`
-  and `git` that is not on PATH.
+  modules. Instead, importing the module warns if `vim` is not on PATH.
+  A missing `readtags` or `git`, needed only for tag completion,
+  is reported only when `$VerbosePreference` is `Continue`.
 
 <!-- ### Security -->
 

@@ -56,22 +56,34 @@ Describe 'New-TabItem' {
 }
 
 Describe 'Write-DependencyWarning' {
-    It 'writes no warning when every program is on PATH' {
+    It 'writes nothing when every program is on PATH' {
         InModuleScope $moduleName {
             Mock Get-Command { [PSCustomObject]@{ Name = $Name } }
-            Write-DependencyWarning -WarningVariable w -WarningAction SilentlyContinue
-            $w | Should -BeNullOrEmpty
+            Write-DependencyWarning -Verbose 3>&1 4>&1 | Should -BeNullOrEmpty
             Should -Invoke Get-Command -Times 3 -Exactly
         }
     }
 
-    It 'warns once for each missing program' {
+    It 'warns when vim is missing' {
+        InModuleScope $moduleName {
+            Mock Get-Command { [PSCustomObject]@{ Name = $Name } }
+            Mock Get-Command { $null } -ParameterFilter { $Name -eq 'vim' }
+            Write-DependencyWarning -WarningVariable w -WarningAction SilentlyContinue
+            @($w).Count | Should -Be 1
+            "$w" | Should -BeLike "*'vim' was not found on PATH. Vim option*"
+        }
+    }
+
+    It 'reports a missing optional program only on the verbose stream' {
         InModuleScope $moduleName {
             Mock Get-Command { [PSCustomObject]@{ Name = $Name } }
             Mock Get-Command { $null } -ParameterFilter { $Name -eq 'readtags' }
-            Write-DependencyWarning -WarningVariable w -WarningAction SilentlyContinue
-            @($w).Count | Should -Be 1
-            "$w" | Should -BeLike "*'readtags' was not found on PATH. Tag completion*"
+            $records = @(Write-DependencyWarning -Verbose 3>&1 4>&1)
+            $records.Where({ $_ -is [System.Management.Automation.WarningRecord] }) |
+                Should -BeNullOrEmpty
+            $verbose = $records.Where({ $_ -is [System.Management.Automation.VerboseRecord] })
+            @($verbose).Count | Should -Be 1
+            "$verbose" | Should -BeLike "*'readtags' was not found on PATH. Tag completion*"
         }
     }
 }
