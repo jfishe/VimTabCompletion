@@ -13,7 +13,10 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 ## [Unreleased]
 
-<!-- ### Added -->
+### Added
+
+- Add a project-local `Coc.nvim` configuration
+  so Vim matches the VS Code settings and `PSScriptAnalyzer`.
 
 <!-- ### Changed -->
 

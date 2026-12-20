@@ -8,7 +8,6 @@ Thumbs.db
 
 ### Vim ###
 # Coc.nvim
-.vim/
 tags*
 
 ### PowerShell ###

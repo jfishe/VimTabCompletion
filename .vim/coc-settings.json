@@ -1,0 +1,6 @@
+{
+  "powershell.codeFormatting.preset": "Stroustrup",
+  "powershell.codeFormatting.useCorrectCasing": true,
+  "powershell.scriptAnalysis.enable": true,
+  "powershell.scriptAnalysis.settingsPath": "PSScriptAnalyzerSettings.psd1"
+}
