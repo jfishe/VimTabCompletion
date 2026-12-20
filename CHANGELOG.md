@@ -13,10 +13,7 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 ## [Unreleased]
 
-### Added
-
-- Add a project-local `Coc.nvim` configuration
-  so Vim matches the VS Code settings and `PSScriptAnalyzer`.
+<!-- ### Added -->
 
 <!-- ### Changed -->
 
@@ -24,14 +21,21 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 <!-- ### Removed -->
 
+<!-- ### Security -->
+
+## [1.4.1] - 2026-12-20
+
+### Added
+
+- Add a project-local `Coc.nvim` configuration
+  so Vim matches the VS Code settings and `PSScriptAnalyzer`.
+
 ### Fixed
 
 - Install and update no longer warn that `vim`, `ctags` and `git` are missing
   modules. Instead, importing the module warns if `vim` is not on PATH.
   A missing `readtags` or `git`, needed only for tag completion,
   is reported only when `$VerbosePreference` is `Continue`.
-
-<!-- ### Security -->
 
 ## [1.4.0] - 2026-12-19
 
@@ -199,10 +203,11 @@ The format is based on [Keep a Changelog], and this project adheres to
 [1.3.1]: https://github.com/jfishe/VimTabCompletion/compare/1.3.0...1.3.1
 [1.3.2]: https://www.powershellgallery.com/packages/VimTabCompletion/1.3.2
 [1.4.0]: https://github.com/jfishe/VimTabCompletion/compare/1.3.1...1.4.0
+[1.4.1]: https://github.com/jfishe/VimTabCompletion/compare/1.4.0...1.4.1
 [#2]: https://github.com/jfishe/VimTabCompletion/issues/2
 [#4]: https://github.com/jfishe/VimTabCompletion/issues/4
 [jfishe / powershell-completions]: https://github.com/jfishe/powershell-completions
 [keep a changelog]: https://keepachangelog.com/en/1.1.0/
 [plastermoduletemplate]: https://github.com/jfishe/PlasterModuleTemplate
 [semantic versioning]: https://semver.org/spec/v2.0.0.html
-[unreleased]: https://github.com/jfishe/VimTabCompletion/compare/1.4.0...HEAD
+[unreleased]: https://github.com/jfishe/VimTabCompletion/compare/1.4.1...HEAD
