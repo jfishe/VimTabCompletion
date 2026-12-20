@@ -60,8 +60,8 @@ Find-PSResource -Name VimTabCompletion
 Install-PSResource -Name VimTabCompletion
 ```
 
-PowerShell warns that the externally managed dependencies `vim`, `ctags` and
-`git` are not installed modules. Install them as described above.
+On import, VimTabCompletion warns if `vim`, `readtags` or `git` is not on
+PATH. Install them as described above.
 
 Add `Import-Module VimTabCompletion` to `$PROFILE`, because PowerShell does
 not activate completion until a module member is called in a session. Native

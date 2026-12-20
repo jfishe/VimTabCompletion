@@ -18,3 +18,6 @@ foreach ($folder in @('private', 'public')) {
         }
     }
 }
+
+# The build appends this same call to the compiled .psm1.
+Write-DependencyWarning

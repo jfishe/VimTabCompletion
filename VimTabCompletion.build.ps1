@@ -240,6 +240,12 @@ Task BuildPSM1 {
         }
     }
 
+    # Runs at import, as in the development loader, VimTabCompletion.psm1.
+    $null = $builder.AppendLine('#region Initialization')
+    $null = $builder.AppendLine()
+    $null = $builder.AppendLine('Write-DependencyWarning')
+    $null = $builder.AppendLine('#endregion')
+
     Write-Output "  Creating module [$Script:ModulePath]"
     Set-Content -Path $Script:ModulePath -Value $builder.ToString() -Encoding 'UTF8'
 }

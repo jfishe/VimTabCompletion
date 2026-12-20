@@ -21,7 +21,6 @@
             ProjectUri                 = 'https://github.com/jfishe/VimTabCompletion'
             LicenseUri                 = 'https://github.com/jfishe/VimTabCompletion/blob/main/LICENSE'
             ReleaseNotes               = 'https://github.com/jfishe/VimTabCompletion/blob/main/CHANGELOG.md'
-            ExternalModuleDependencies = @('vim', 'ctags', 'git')
         }
     }
 }

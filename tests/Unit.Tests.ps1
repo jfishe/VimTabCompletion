@@ -55,6 +55,27 @@ Describe 'New-TabItem' {
     }
 }
 
+Describe 'Write-DependencyWarning' {
+    It 'writes no warning when every program is on PATH' {
+        InModuleScope $moduleName {
+            Mock Get-Command { [PSCustomObject]@{ Name = $Name } }
+            Write-DependencyWarning -WarningVariable w -WarningAction SilentlyContinue
+            $w | Should -BeNullOrEmpty
+            Should -Invoke Get-Command -Times 3 -Exactly
+        }
+    }
+
+    It 'warns once for each missing program' {
+        InModuleScope $moduleName {
+            Mock Get-Command { [PSCustomObject]@{ Name = $Name } }
+            Mock Get-Command { $null } -ParameterFilter { $Name -eq 'readtags' }
+            Write-DependencyWarning -WarningVariable w -WarningAction SilentlyContinue
+            @($w).Count | Should -Be 1
+            "$w" | Should -BeLike "*'readtags' was not found on PATH. Tag completion*"
+        }
+    }
+}
+
 Describe 'Get-VimOption' {
     BeforeAll {
         $options = InModuleScope $moduleName { Get-VimOption }
