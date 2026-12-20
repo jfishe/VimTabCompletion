@@ -1,11 +1,11 @@
 @{
     RootModule           = 'VimTabCompletion.psm1'
-    ModuleVersion        = '1.4.0'
+    ModuleVersion        = '1.4.1'
     CompatiblePSEditions = @('Desktop', 'Core')
     GUID                 = 'aba6ecb5-eac2-4e5c-bd9c-ff310c66af49'
     Author               = 'John D. Fisher'
     CompanyName          = 'John D. Fisher'
-    Copyright            = '(c) 2020 John D. Fisher. All rights reserved.'
+    Copyright            = '(c) 2020-2026 John D. Fisher. All rights reserved.'
     Description          = 'Powershell Tab Completion for Vim'
     PowerShellVersion    = '5.1'
 
